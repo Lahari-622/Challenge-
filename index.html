@@ -1,0 +1,186 @@
+import React, { useState, useEffect } from "react";
+
+const FitnessTrackerDashboard = () => {
+  // Sample state for fitness data
+  const [fitnessData, setFitnessData] = useState({
+    steps: 8500,
+    calories: 560,
+    activeMinutes: 75,
+    weeklySteps: [6000, 7500, 8200, 9000, 8500, 8700, 9200],
+  });
+
+  // Calculate average steps for the week
+  const avgSteps =
+    fitnessData.weeklySteps.reduce((a, b) => a + b, 0) /
+    fitnessData.weeklySteps.length;
+
+  // Chart bar max height
+  const maxSteps = Math.max(...fitnessData.weeklySteps);
+
+  return (
+    <>
+      <style>{`
+        * {
+          box-sizing: border-box;
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+          margin: 0;
+          background: #f5f7fa;
+        }
+        .dashboard {
+          max-width: 900px;
+          margin: 40px auto;
+          background: white;
+          border-radius: 12px;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+          padding: 30px;
+        }
+        .dashboard-header {
+          text-align: center;
+          margin-bottom: 30px;
+          color: #333;
+        }
+        .stats {
+          display: flex;
+          justify-content: space-around;
+          margin-bottom: 40px;
+        }
+        .stat-card {
+          background: #f0f4ff;
+          padding: 20px;
+          border-radius: 12px;
+          flex: 1;
+          margin: 0 10px;
+          text-align: center;
+          box-shadow: 0 4px 15px rgba(0, 83, 255, 0.1);
+          transition: transform 0.2s ease;
+        }
+        .stat-card:hover {
+          transform: translateY(-6px);
+          box-shadow: 0 8px 30px rgba(0, 83, 255, 0.3);
+        }
+        .stat-number {
+          font-size: 2.5rem;
+          font-weight: 700;
+          color: #0053ff;
+        }
+        .stat-label {
+          margin-top: 8px;
+          font-weight: 600;
+          color: #444;
+        }
+        .chart-container {
+          margin-top: 20px;
+        }
+        .chart-title {
+          font-weight: 700;
+          font-size: 1.4rem;
+          margin-bottom: 20px;
+          color: #222;
+          text-align: center;
+        }
+        .bar-chart {
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+          height: 180px;
+          padding: 0 20px;
+          border-left: 2px solid #ddd;
+          border-bottom: 2px solid #ddd;
+          margin: auto;
+          max-width: 700px;
+          position: relative;
+        }
+        .bar {
+          background: #0053ff;
+          border-radius: 6px 6px 0 0;
+          width: 40px;
+          cursor: pointer;
+          transition: background 0.3s ease;
+          position: relative;
+        }
+        .bar:hover {
+          background: #003fcc;
+        }
+        .bar-label {
+          margin-top: 8px;
+          font-size: 0.9rem;
+          text-align: center;
+          color: #333;
+          user-select: none;
+        }
+        .bar-value {
+          position: absolute;
+          top: -28px;
+          width: 100%;
+          font-size: 0.9rem;
+          font-weight: 600;
+          color: #0053ff;
+          user-select: none;
+          text-align: center;
+        }
+        .footer {
+          text-align: center;
+          margin-top: 40px;
+          font-size: 0.9rem;
+          color: #777;
+        }
+      `}</style>
+
+      <div className="dashboard" role="main">
+        <header className="dashboard-header">
+          <h1>Fitness Tracker Dashboard</h1>
+          <p>Track your daily activity and weekly progress</p>
+        </header>
+
+        <section className="stats" aria-label="Fitness summary statistics">
+          <div className="stat-card" tabIndex={0} aria-label={`${fitnessData.steps} steps taken today`}>
+            <div className="stat-number">{fitnessData.steps.toLocaleString()}</div>
+            <div className="stat-label">Steps</div>
+          </div>
+          <div className="stat-card" tabIndex={0} aria-label={`${fitnessData.calories} calories burned today`}>
+            <div className="stat-number">{fitnessData.calories}</div>
+            <div className="stat-label">Calories Burned</div>
+          </div>
+          <div className="stat-card" tabIndex={0} aria-label={`${fitnessData.activeMinutes} active minutes today`}>
+            <div className="stat-number">{fitnessData.activeMinutes}</div>
+            <div className="stat-label">Active Minutes</div>
+          </div>
+        </section>
+
+        <section className="chart-container" aria-label="Weekly steps bar chart">
+          <h2 className="chart-title">Weekly Steps</h2>
+          <div className="bar-chart" role="img" aria-roledescription="bar chart" aria-label="Steps taken each day of the week">
+            {fitnessData.weeklySteps.map((steps, idx) => {
+              const barHeight = (steps / maxSteps) * 150 + 20; // min height 20px
+              const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+              return (
+                <div key={idx} style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
+                  <div
+                    className="bar"
+                    style={{ height: `${barHeight}px` }}
+                    aria-label={`${dayNames[idx]}: ${steps.toLocaleString()} steps`}
+                    tabIndex={0}
+                  >
+                    <div className="bar-value">{steps.toLocaleString()}</div>
+                  </div>
+                  <div className="bar-label">{dayNames[idx]}</div>
+                </div>
+              );
+            })}
+          </div>
+          <p style={{ textAlign: "center", marginTop: "15px", color: "#555" }}>
+            Average steps per day: <strong>{Math.round(avgSteps).toLocaleString()}</strong>
+          </p>
+        </section>
+
+        <footer className="footer" aria-label="Footer">
+          &copy; {new Date().getFullYear()} Fitness Tracker Dashboard
+        </footer>
+      </div>
+    </>
+  );
+};
+
+export default FitnessTrackerDashboard;
